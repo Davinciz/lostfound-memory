@@ -2,8 +2,8 @@
 type: design
 project: lost-found
 status: active
-updated: 2026-11-04
-summary: Spesifikasi UI mobile dan admin dengan autentikasi Google SSO; UI v3 (figcraft) + token warna app_colors.dart, koreksi perilaku, logo baru (§2.7). 2026-11-04: keputusan Opsi A push notification — lonceng tanpa badge, layar Notifikasi (§5.16) tetap empty state, toggle push (§5.19) tetap ditunda.
+updated: 2026-11-29
+summary: Spesifikasi UI mobile dan admin dengan autentikasi Google SSO; UI v3 (figcraft) + token warna app_colors.dart, koreksi perilaku, logo baru (§2.7). 2026-11-04: keputusan Opsi A push notification — lonceng tanpa badge, layar Notifikasi (§5.16) tetap empty state, toggle push (§5.19) tetap ditunda. 2026-11-29: Beranda (§5.6) memakai kapsul filter hitam full-width (Terbaru | Hilang | Ditemukan, tinggi 44 dp, tab aktif kuning) + grid 2 kolom kartu putih standar tanpa featured card hitam; Detail Barang (§5.9) memakai 4 kartu putih (AppColors.surface) dengan subheader seragam 13 dp SemiBold textSecondary dan isi utama hitam #111111 (termasuk subheader "Deskripsi").
 ---
 
 # Campus Lost & Found (CLF) — Design Specification
@@ -207,11 +207,14 @@ Dihapus karena autentikasi user mobile memakai Google SSO; pemulihan akun dilaku
 > [!info] 2026-11-04 — keputusan Opsi A (notifikasi)
 > User memilih **Opsi A** di [[Push Notification - Lost&Found]]: FCM saja, tanpa tabel/endpoint notifikasi. **Ikon lonceng di header Beranda tanpa badge angka**; tap membuka layar Notifikasi (§5.16) yang tetap **empty state**. Lonceng ber-badge hanya berlaku bila Opsi B diangkat lagi nanti.
 
+> [!info] Pembaruan 2026-11-29 (`Ajax-261129-01` PR #38 `38aedb7` & `Ajax-261129-03` PR #39 `3713d56`, `lostfound-mobile`)
+> Baris filter Beranda memakai **kapsul hitam full-width** (`AppColors.primary`, `radius 999`, tinggi `44 dp`, padding halaman horizontal `24 dp`, sejajar dengan search bar dan grid kartu) berisi 3 tab sama lebar (`Terbaru`, `Hilang`, `Ditemukan`; tab aktif kuning `AppColors.accentYellow` teks hitam bold, non-aktif transparan teks putih `AppColors.onPrimary`). Daftar laporan memakai **grid 2 kolom kartu putih standar** (`FeedReportCard` non-featured, `AppColors.surface`) sejak baris pertama — kartu hitam besar (*featured card*) dihapus.
+
 **Elemen:**
-- Header: logo kecil kiri, avatar bulat kanan (background gradasi hitam→kuning, berisi inisial), ikon lonceng notifikasi dengan badge angka merah (tap → layar Notifikasi).
+- Header: logo kecil kiri, avatar bulat kanan (background gradasi hitam→kuning, berisi inisial), ikon lonceng notifikasi tanpa badge angka (tap → layar Notifikasi §5.16).
 - Search bar singkat (tap → ke layar Cari).
-- Chip filter horizontal: Semua (aktif, bg hitam, teks putih), Hilang, Ditemukan, + kategori (Buku, Elektronik, Jaket/Kemeja, Dompet, Aksesoris, Alat Tulis, Lainnya).
-- List kartu laporan vertikal: foto thumbnail, nama barang, label "Kehilangan" (oranye)/"Menemukan" (hijau), lokasi (nama gedung) + waktu relatif, badge status (Pending/Claimed/Returned).
+- **Kapsul filter hitam full-width** (`AppColors.primary`, `radius 999`, tinggi `44 dp` dengan padding internal `4 dp` di tiap sisi dan tinggi tab `36 dp`, padding halaman horizontal `24 dp`, sejajar dengan search bar dan grid kartu) yang memuat 3 tab sama lebar (`Terbaru`, `Hilang`, `Ditemukan`, celah `4 dp`, `FittedBox.scaleDown` bila ruang menyempit): tab aktif berlatar kuning (`AppColors.accentYellow`) dengan teks hitam bold, tab non-aktif transparan dengan teks putih (`AppColors.onPrimary`, bobot 500).
+- **Grid 2 kolom kartu putih standar** (`FeedReportCard` non-featured, `AppColors.surface`) sejak baris pertama (kartu hitam besar / *featured card* di urutan pertama dihapus; tiap baris mengisi indeks `row * 2` dan `row * 2 + 1`, dan bila jumlah item ganjil, kartu terakhir tetap menempati 1 kolom kiri dan menyisakan kolom kanan). Tiap kartu menampilkan foto thumbnail, nama barang, label "Kehilangan" (`label-lost`) / "Menemukan" (`success`), lokasi (nama gedung) + waktu relatif.
 - Pull-to-refresh, empty state ("Belum ada laporan" + tombol buat laporan).
 - Bottom navigation 5 ikon: Beranda, Cari, **+ Lapor** (FAB tengah menonjol, bg hitam, ikon plus putih), Chat (badge jumlah pesan belum dibaca), Profil.
 
@@ -257,17 +260,22 @@ Dihapus karena autentikasi user mobile memakai Google SSO; pemulihan akun dilaku
 > [!info] Perubahan UI v3 2026-11-01 (GPT-261101-01)
 > **Riwayat Status dihapus** dari layar Detail Barang. **Section kategori ditambah** (badge/chip kategori barang), **peta lokasi** dipertahankan, dan **blok "Dilaporkan oleh" diperkuat** sebagai info pelapor. Tombol "Ajukan Claim" tetap tampil untuk laporan temuan (pemilik klaim) maupun laporan hilang (penemu) selama status `pending`.
 
+> [!info] Pembaruan 2026-11-29 (`Ajax-261129-04` PR #40 `3262906`, `lostfound-mobile`)
+> Informasi di bawah judul & kode laporan dikelompokkan ke dalam **4 kartu putih** (`AppColors.surface`, `radius 20 dp`, border `AppColors.border`) dengan tipografi terpusat: seluruh subheader section memakai `13 dp` SemiBold `AppColors.textSecondary` (`#5A5347`), sedangkan nilai/isi utama memakai hitam `AppColors.text` (`#111111`). Tombol WhatsApp tidak lagi berada di layar Detail Barang karena sudah dipindahkan ke alur Detail Claim (`report_detail_whatsapp_removed_test.dart`).
+
 **Elemen:**
 - Header: back ~~+ ikon share~~ (**ikon share dihapus 2026-10-19**, lihat callout di atas).
 - Galeri foto carousel (dot indicator).
-- Badge status di atas judul, nama barang (H1), kode laporan kecil (mis. LST-261001-A3F9 / FND-261001-B7K2), **kategori**, lokasi (gedung + detail) + waktu laporan.
-- Peta kecil pin lokasi.
-- Section "Deskripsi" teks lengkap.
-- Section "Dilaporkan oleh" (nama/inisial, bukan kontak langsung).
+- Badge status di atas judul, nama barang (H1), kode laporan kecil (mis. LST-261001-A3F9 / FND-261001-B7K2).
+- **4 kartu putih** (`AppColors.surface`, `radius 20 dp`, border `AppColors.border`) dengan seluruh subheader section `13 dp` SemiBold `AppColors.textSecondary` (`#5A5347`) dan nilai/isi utama warna hitam `AppColors.text` (`#111111`):
+  1. Kartu ringkasan **Kategori** (disembunyikan bila kosong) dan **Waktu Kehilangan / Waktu Ditemukan** (jam ditampilkan untuk laporan temuan, sesuai form).
+  2. Kartu **Deskripsi** dengan subheader eksplisit `"Deskripsi"` dan teks isi berwarna hitam utama `AppColors.text` (`#111111`).
+  3. Kartu **Lokasi Kehilangan / Lokasi Penemuan** dengan peta mini (`FlutterMap`), pill nama lokasi berwarna `AppColors.text` SemiBold, dan atribusi OpenStreetMap di bawah peta.
+  4. Kartu **Dilaporkan oleh** (avatar inisial, label `"Dilaporkan oleh"`, nama pelapor `AppColors.text` SemiBold, dan badge `"Laporan Anda"` bila pemilik).
 - ~~Riwayat status timeline vertikal sederhana.~~ (**dihapus 2026-11-01**, UI v3)
 - Tombol "Chat dengan Pelapor" (outline, ikon chat) — selalu tersedia selama status masih aktif.
-- Tombol "Hubungi via WhatsApp" (outline, ikon WA) — **hanya tampil jika pelapor sudah mengisi nomor dan mengaktifkan tampilan nomor WhatsApp**. Syarat "sudah mengisi nomor" baru bisa dipenuhi setelah [[Nomor WhatsApp Pengguna - Lost&Found]] dikerjakan; saat ini tombolnya masih stub ([[Backlog Perbaikan Lanjutan - Lost&Found]] open item x).
-- Tombol "Ajukan Claim" (hitam penuh sticky bawah) — tampil untuk **laporan temuan** (pemilik klaim) **atau laporan hilang** (penemu klaim) yang statusnya `Pending`. Langsung buka form claim tanpa cek laporan sendiri. Jika sudah `Claimed`/`Returned`, tombol diganti label status non-aktif.
+- ~~Tombol "Hubungi via WhatsApp"~~ — **dipindahkan ke alur Detail Claim** (sesuai implementasi plan [[Nomor WhatsApp Pengguna - Lost&Found]] dan tes regresi `report_detail_whatsapp_removed_test.dart`); di layar Detail Barang hanya ada tombol Chat dan CTA Klaim.
+- CTA Klaim (`"Ajukan Claim"` untuk laporan temuan / `"Aku Menemukan Barang Ini"` untuk laporan hilang, hitam penuh sticky bawah) — tampil selama status `Pending`. Langsung buka form claim tanpa cek laporan sendiri. Jika sudah `Claimed`/`Returned`, tombol diganti label status non-aktif.
 
 **Stitch prompt:** Buatkan layar detail barang mobile app. Galeri foto carousel di atas dengan dot indicator, badge status oranye "Pending" menempel di pojok foto, judul nama barang bold 20px di bawah foto dengan kode laporan kecil abu-abu, info lokasi (nama gedung) dan waktu dengan ikon pin abu-abu, section deskripsi paragraf, peta kecil dengan pin lokasi, dan riwayat status berbentuk timeline vertikal sederhana. Di bawah layar: tombol "Ajukan claim" hitam penuh (teks putih), di atasnya dua tombol outline berdampingan "Chat dengan Pelapor" dan "WhatsApp". Font Plus Jakarta Sans, palet hitam-kuning.
 
