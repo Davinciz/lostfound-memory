@@ -3,15 +3,15 @@ type: plan
 project: lost-found
 status: active
 priority: medium
-updated: 2026-11-28
-summary: Kirim satu foto privat + caption opsional di chat; backend PR #39 (448 tes) & mobile PR #37 (395 tes) sudah merge ke origin/develop; sisa uji manual 2 HP & deploy live.
+updated: 2026-11-29
+summary: Kirim satu foto privat + caption opsional di chat; backend PR #39 & mobile PR #37 merge origin/develop, deploy Dokploy live & uji manual kirim/tampil foto (dengan/tanpa caption) berhasil 2026-11-29 (Done diterima sementara).
 ---
 
 # Kirim Foto di Chat - Lost&Found
 
 **Tanggal:** 2026-11-27
 **Project:** [[PBL]] Lost&Found
-**Status:** In Progress
+**Status:** Done (diterima sementara — deploy Dokploy & uji kirim/tampil foto dengan dan tanpa caption berhasil 2026-11-29)
 **Priority:** Medium
 **Plan induk:** [[Real-Time Chat - Lost&Found]]
 
@@ -93,8 +93,8 @@ Pengguna dapat mengirim **satu foto** (dengan caption teks opsional) di ruang ch
 - [x] `Bob-261127-01`: Backend `feature/chat/image-message-api` (`2a0088aba8`) + merge ke `origin/develop` (**PR #39** `db705e6c36`, 448 tes / 2.175 assertion lulus, 74 route / 39 API).
 - [x] `Ajax-261127-01`: Mobile `feature/chat/image-message-ui` (`430932f271`) + merge ke `origin/develop` (**PR #37** `a37899b119`, 395 tes / 4 skip / 0 gagal, `flutter analyze` 0 error).
 - [x] `Dominic-261128-01`: Sinkronisasi dokumentasi kode (`ERD.md`, `schema.dbml`, `TechnicalReference.md` §13.2/§15.7/§16/§17, `Lost&Found Progress.md`, `DailyChanges/2026-11-28.md`).
-- [ ] Uji manual 2 akun / 2 perangkat HP (kamera/galeri fisik, Pusher realtime, viewer, retry setelah mode pesawat).
-- [ ] Verifikasi deploy kode terbaru, migrasi produksi, dan unduh foto live di Dokploy (volume persisten sudah ditambahkan Daniel 2026-11-28).
+- [x] Uji manual kirim & tampil foto oleh Daniel (2026-11-29, `Dominic-261129-01`): pengiriman foto dengan caption maupun foto tanpa caption berhasil terkirim dan tampil di ruang chat terhadap server live Dokploy (`Done (diterima sementara)` — sub-skenario lain seperti retry mode pesawat atau matriks 2 HP terpisah tidak diklaim di luar pernyataan pemilik).
+- [x] Verifikasi deploy kode terbaru, migrasi produksi, dan unduh foto live di Dokploy (2026-11-28 malam & 2026-11-29): service `lost-and-found-lost-and-found-backend-e49nnr` di-reload ke `origin/develop` (`db705e6c36`, PR #39 + PR #35/#38) dengan volume persisten `Chat` di `/var/www/html/storage/app/private`, `/entrypoint.sh` menjalankan migration `2026_11_27_073045_add_image_path_to_messages_table` (`37.09ms DONE`), `config:cache`/`route:cache`/`view:cache`, dan endpoint `GET /api/messages/{id}/image` aktif di `https://lostandfound.nandasaptra.my.id`.
 
 ---
 
