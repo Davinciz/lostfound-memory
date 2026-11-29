@@ -3,7 +3,7 @@ type: design
 project: lost-found
 status: active
 updated: 2026-11-29
-summary: Spesifikasi UI mobile dan admin dengan autentikasi Google SSO; UI v3 (figcraft) + token warna app_colors.dart, koreksi perilaku, logo baru (§2.7). 2026-11-04: keputusan Opsi A push notification — lonceng tanpa badge, layar Notifikasi (§5.16) tetap empty state, toggle push (§5.19) tetap ditunda. 2026-11-29: Beranda (§5.6) memakai kapsul filter hitam full-width (Terbaru | Hilang | Ditemukan, tinggi 44 dp, tab aktif kuning) + grid 2 kolom kartu putih standar tanpa featured card hitam; Detail Barang (§5.9) memakai 4 kartu putih (AppColors.surface) dengan subheader seragam 13 dp SemiBold textSecondary dan isi utama hitam #111111 (termasuk subheader "Deskripsi").
+summary: Spesifikasi UI mobile dan admin dengan autentikasi Google SSO; UI v3 (figcraft) + token warna app_colors.dart, koreksi perilaku, logo baru (§2.7), dan standar animasi UI (§2.8). 2026-11-04: keputusan Opsi A push notification — lonceng tanpa badge, layar Notifikasi (§5.16) tetap empty state, toggle push (§5.19) tetap ditunda. 2026-11-29: Beranda (§5.6) memakai kapsul filter hitam full-width + grid 2 kolom kartu putih standar; Detail Barang (§5.9) memakai 4 kartu putih bersubheader seragam; PR #41 (`8f58c76`, `Ajax-261129-06` s.d. `09`, 23 commit) menambahkan sistem animasi & mikro-interaksi bawaan Flutter yang menghormati *reduced motion* (`MediaQuery.disableAnimationsOf`) di seluruh layar mobile.
 ---
 
 # Campus Lost & Found (CLF) — Design Specification
@@ -140,6 +140,17 @@ Daftar kategori **tetap** (sesuai ERD): Buku, Elektronik, Jaket/Kemeja, Dompet, 
 
 > [!info] UI v3 2026-11-01 — aset & font
 > Logo dipakai lewat widget `app_logo.dart` (SVG via `flutter_svg`, sudah menjadi dependency). Font **Plus Jakarta Sans dibundel lokal, 4 bobot**. Sumber desain UI v3: `D:\PBL\Lost&Found.figcraft`.
+
+### 2.8 Animasi & Mikro-Interaksi
+
+Standar animasi aplikasi mobile Flutter diimplementasikan melalui **PR #41** (`feature/ui/home-and-detail-animations` → `origin/develop` `8f58c76`, rangkaian `Ajax-261129-06` s.d. `Ajax-261129-09`, 23 commit) sepenuhnya menggunakan **animasi bawaan Flutter tanpa dependensi eksternal baru**.
+
+- **Aksesibilitas Gerak (*Reduced Motion*):** Seluruh animasi dan transisi halaman memeriksa `MediaQuery.disableAnimationsOf(context)` dan berubah menjadi instan (`Duration.zero` atau tampilan statis) saat pengurangan gerak sistem aktif.
+- **Transisi Halaman Global (`PageTransitionsTheme`):** `AppTheme.lightTheme` menggunakan `ZoomPageTransitionsBuilder` (Android/Windows/Linux) dan `CupertinoPageTransitionsBuilder` (iOS/macOS), mengikuti preferensi *reduced motion*.
+- **Staggered Entrance (`Reveal`):** Animasi masuk fade + slide vertikal berbasis `Interval` (tanpa timer eksternal) pada grid kartu Beranda (jeda maks. `220 ms`), 4 kartu section Detail Barang (`40`, `80`, `120`, `160 ms`), hasil Cari, Laporan Saya, Claim Saya, Daftar Chat/Arsip (jeda maks. `240 ms`), Form Pengajuan Claim, Detail Claim, Login (`AuthScreen`), Profil, Edit Profil, Pengaturan, serta 4 layar Info (Bantuan & FAQ, Tentang Aplikasi, Kebijakan Privasi, S&K).
+- **Tactile Press Scale & Interactive Feedback:** Efek tekan `AnimatedScale` (`0.97`–`0.985`, `120 ms`) pada `FeedReportCard` (`0.97`), `ReportCard`, `_ClaimCard`, `LoadingButton` (`0.98`, disertai transisi fade/skala ke indikator loading), tombol `"Masuk dengan Google"`, search bar Beranda, `ChatReportReferenceCard`, serta tile menu Profil/Pengaturan (disertai geser chevron kanan). Pop-in diterapkan pada `EmptyState` dan badge *unread*/arsip; transisi tab bottom navigation (`200 ms`) mempertahankan `IndexedStack` dan skala ikon aktif; ruang chat menganimasikan tombol kirim, pratinjau foto draf, `QuickReplyChips`, dan indikator mengetik.
+- **Sliding Pill & Skeleton Loader:** Indikator pill aktif bergeser halus (`AnimatedAlign`, `200`–`220 ms`) pada kapsul filter Beranda (`Terbaru | Hilang | Ditemukan`, `220 ms`) dan toggle jenis laporan (`Hilang | Ditemukan`) di Form Lapor; `FeedSkeletonGrid` (4 kartu kerangka pulse `900 ms`) tampil saat feed Beranda kosong dan masih memuat.
+- **Hero Transitions, Galeri, & Peta:** Transisi `Hero` pada foto laporan (Beranda/Cari/Laporan Saya → Detail Barang, dibatasi agar hanya aktif dari layar pembuka yang sesuai) dan foto ruang chat (`ChatMessagePhoto` → fullscreen `InteractiveViewer` dengan guard sesi), indikator titik galeri melebar menjadi pill (`6 → 18 dp`), fade-in `Image.network` (`200 ms`), serta animasi *pin drop bounce* (`Curves.easeOutBack`), saran gedung berurutan, dan banner validasi di `LocationPickerSection`.
 
 ---
 
