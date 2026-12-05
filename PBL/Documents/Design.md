@@ -2,8 +2,8 @@
 type: design
 project: lost-found
 status: active
-updated: 2026-11-29
-summary: Spesifikasi UI mobile dan admin dengan autentikasi Google SSO; UI v3 (figcraft) + token warna app_colors.dart, koreksi perilaku, logo baru (§2.7), dan standar animasi UI (§2.8). 2026-11-04: keputusan Opsi A push notification — lonceng tanpa badge, layar Notifikasi (§5.16) tetap empty state, toggle push (§5.19) tetap ditunda. 2026-11-29: Beranda (§5.6) memakai kapsul filter hitam full-width + grid 2 kolom kartu putih standar; Detail Barang (§5.9) memakai 4 kartu putih bersubheader seragam; PR #41 (`8f58c76`, `Ajax-261129-06` s.d. `09`, 23 commit) menambahkan sistem animasi & mikro-interaksi bawaan Flutter yang menghormati *reduced motion* (`MediaQuery.disableAnimationsOf`) di seluruh layar mobile.
+updated: 2026-12-05
+summary: Spesifikasi UI mobile dan admin dengan autentikasi Google SSO; UI v3 (figcraft) + token warna app_colors.dart, koreksi perilaku, logo baru (§2.7), dan standar animasi UI (§2.8). 2026-11-04: keputusan Opsi A push notification — lonceng tanpa badge, layar Notifikasi (§5.16) tetap empty state, toggle push (§5.19) tetap ditunda. 2026-11-29: Beranda (§5.6) memakai kapsul filter hitam full-width + grid 2 kolom kartu putih standar; Detail Barang (§5.9) memakai 4 kartu putih bersubheader seragam; PR #41 (`8f58c76`, `Ajax-261129-06` s.d. `09`, 23 commit) menambahkan sistem animasi & mikro-interaksi bawaan Flutter yang menghormati *reduced motion* (`MediaQuery.disableAnimationsOf`) di seluruh layar mobile. 2026-12-05: merge branch `feature/ui/theme-dark-light-and-buttons` (`9627a30`, `Ajax-261205-01` s.d. `06`, 17 commit) ke `develop` — Light Mode diperbarui ke abu muda netral `#F4F5F7` terverifikasi WCAG AA, Dark Mode aktif penuh via `AppPalette`, dekorasi permukaan terpusat (`AppTheme.surfaceDecoration`), tombol aksi global rounded `12 dp`, `AppLogo` memakai SVG resmi Light/Dark dengan latar & lensa Dark transparan, floating pill bottom nav transparan, serta tema `Sistem / Terang / Gelap` persisten di Pengaturan.
 ---
 
 # Campus Lost & Found (CLF) — Design Specification
@@ -26,41 +26,38 @@ Palet brand: **hitam-kuning**. Warna status (Pending/Returned/Rejected/Closed) t
 
 | Token | Hex (Light) | Hex (Dark) | Kegunaan |
 | --- | --- | --- | --- |
-| `primary` | `#111111` | `#F5C400` | Aksi utama (tombol, FAB), tab aktif, tautan, ikon aktif |
+| `primary` | `#111111` | `#F5C400` | Aksi utama (tombol, FAB), tab aktif, tautan, ikon aktif (`onPrimary`: `#FFFFFF` Light / `#111111` Dark) |
 | `primary-dark` | `#000000` | `#D9A600` | Hover/pressed state dari primary |
 | `primary-soft` | `#FFF3B0` | `#3A2C05` | Background lembut ber-aksen primary (badge Claimed, chip aktif, info GPS) |
 | `accent-yellow` | `#F5C400` | `#F5C400` | Aksen kuning eksplisit — border tipis, highlight, dot indikator, dekorasi |
-| `success` | `#15803D` | `#15803D` | Status *Returned* / *Accepted* |
+| `success` | `#15803D` | `#4ADE80` | Status *Returned* / *Accepted*, label "Ditemukan" / "Menemukan" |
 | `success-soft` | `#EAF7EE` | `#12271C` | Background badge success |
-| `warning` | `#C2560A` | `#C2560A` | Status *Pending*, label "Kehilangan" |
-| `warning-soft` | `#FFF1E6` | `#2A1E11` | Background badge warning |
-| `danger` | `#DC2626` | `#DC2626` | Status *Rejected*, error, aksi destruktif (Keluar, Tolak, Blokir) |
+| `warning` / `label-lost` | `#A84106` | `#FB923C` | Status *Pending*, label "Hilang" / "Kehilangan" |
+| `warning-soft` | `#FFF1E6` | `#2A1E11` | Background badge warning & label "Hilang" |
+| `danger` | `#B91C1C` | `#F87171` | Status *Rejected*, error, aksi destruktif (Keluar, Tolak, Blokir) |
 | `danger-soft` | `#FDECEC` | `#2A161A` | Background badge/alert danger |
 | `neutral` | `#475467` | `#9AA3B8` | Status netral: *Closed*, *Withdrawn* |
 | `neutral-soft` | `#EEF0F3` | `#232838` | Background badge neutral |
-| `bg` | `#FAFAFA` | `#0A0A0A` | Background layar/canvas |
-| `surface` | `#FFFFFF` | `#141414` | Background kartu, input, panel, bottom nav |
-| `text` | `#0D0D0D` | `#F5F5F5` | Teks utama |
-| `text-secondary` | `#5C5C5C` | `#A3A3A3` | Teks sekunder, label, caption, placeholder |
-| `border` | `#E5E5E5` | `#262626` | Border kartu, input, divider |
+| `bg` | `#F4F5F7` | `#0A0A0A` | Background layar/canvas (Light diperbarui 2026-12-05 dari krem `#F6F1E7`; Dark aktif selaras Dashboard Admin Filament) |
+| `surface` | `#FFFFFF` | `#141414` | Background kartu, input, panel |
+| `text` | `#111111` | `#F5F5F5` | Teks utama |
+| `text-secondary` | `#526071` | `#A3A3A3` | Teks sekunder, label, caption, placeholder |
+| `nav-inactive` | `#526071` | `#737373` | Ikon nav nonaktif (Light sama dengan `textSecondary`) |
+| `border` | `#E2E8F0` | `#262626` | Border kartu, input, divider |
+| `photo-placeholder` | `#E8ECF1` | `#1F1F1F` | Placeholder kotak foto di form laporan |
 
-**Token tambahan UI v3 (disetujui 2026-11-01; sumber: `lib/utils/app_colors.dart`):**
+**Token tambahan & implementasi aktif (`lib/utils/app_colors.dart` & `lib/utils/app_theme.dart`, diperbarui 2026-12-05):**
 
-| Token | Hex | Kegunaan |
-| --- | --- | --- |
-| `bg` (krem) | `#F6F1E7` | Background layar light mode (menggantikan `#FAFAFA`) |
-| `text` (tinta) | `#111111` | Teks utama (menggantikan `#0D0D0D`) |
-| `text-secondary` | `#5A5347` | Teks sekunder, label, caption, placeholder (menggantikan `#5C5C5C`) |
-| `accent-yellow` | `#F5C400` | Aksen kuning — sama seperti di atas |
-| `nav-inactive` | `#4A443A` | Ikon/label nav nonaktif |
-| `photo-placeholder` | `#E9E1D0` | Placeholder kotak foto di form laporan |
-| `label-lost` | `#B4472F` | Label "Kehilangan" (oranye kecokelatan) di kartu barang |
-| `text-on-ink` | `#CFCABF` | Teks di atas latar tinta/gelap (mis. bubble chat sendiri) |
+- **Light Mode & Dark Mode via `AppPalette` (`ThemeExtension`):** Kedua tema kini aktif diimplementasikan di mobile (`AppTheme.lightTheme` dan `AppTheme.darkTheme`), dengan Dark Mode selaras Dashboard Admin Filament (`bg: #0A0A0A`, `surface: #141414`, `primary: #F5C400`, `onPrimary: #111111`). Seluruh pasangan teks & badge pada tabel di atas terverifikasi **WCAG AA ≥ 4,5:1** (`Ajax-261205-02` & `05`).
+- **`text-on-ink` (`#CFCABF`):** Teks di atas latar tinta/gelap (disetujui user 2026-11-01).
+- **Dekorasi permukaan terpusat (`AppTheme.surfaceDecoration` / `AppSurface` / `AppSurfaceCard`):**
+  - **Dark Mode:** gradien vertikal halus `#191919` → `#141414`, border `1 dp` `#262626`, dan bayangan halus (hitam 32%, offset `(0, 4)`, blur `12`).
+  - **Light Mode:** warna dasar `#FFFFFF`, border `1 dp` `#E2E8F0`, dan dua bayangan ringan (hitam 5,9% offset `(0, 2)` blur `8`, serta hitam 3,9% offset `(0, 1)` blur `2`).
 
 > [!note] Pemetaan ke kode
-> Nama token di `app_colors.dart`: `bg`, `text`, `textSecondary`, `accentYellow`, `navInactive`, `photoPlaceholder`, `labelLost`, `textOnInk`. Nilai lama dipertahankan sebagai alias (`background`, `textPrimary`, `textLight`, dll.) agar pemakaian lama tidak putus. **Status `text-on-ink #CFCABF` disetujui user 2026-11-01 sebagai token resmi** (sebelumnya ditandai pending di kode).
+> Nama token di `app_colors.dart`: `bg`, `surface`, `border`, `photoPlaceholder`, `primary`, `onPrimary`, `accentYellow`, `text`, `textSecondary`, `navInactive`, `success`, `successSoft`, `warning`, `warningSoft`, `labelLost`, `danger`, `dangerSoft`, `neutral`, `neutralSoft`, `textOnInk`. Nilai lama dipertahankan sebagai alias (`background`, `textPrimary`, `textLight`, dll.) agar pemakaian lama tidak putus.
 
-> **Aturan kontras:** di light mode `primary` hitam → teks di atasnya **putih**. Di dark mode `primary` berganti kuning terang → teks di atasnya **hitam** (bukan putih), supaya tetap terbaca. Label "Menemukan" pakai `success` (hijau), label "Kehilangan" pakai `warning` (oranye) — bukan kuning, supaya tidak tertukar dengan badge Claimed.
+> **Aturan kontras:** di light mode `primary` hitam (`#111111`) → `onPrimary` **putih** (`#FFFFFF`). Di dark mode `primary` berganti kuning terang (`#F5C400`) → `onPrimary` **hitam** (`#111111`), supaya tetap terbaca. Label "Ditemukan"/"Menemukan" pakai `success` (hijau), label "Hilang"/"Kehilangan" pakai `warning` / `labelLost` (oranye) — bukan kuning, supaya tidak tertukar dengan badge Claimed.
 
 ### 2.2 Tipografi
 Font: **Plus Jakarta Sans**.
@@ -112,24 +109,25 @@ Daftar kategori **tetap** (sesuai ERD): Buku, Elektronik, Jaket/Kemeja, Dompet, 
 ### 2.6 Komponen & State
 | Komponen | Spesifikasi |
 | --- | --- |
-| Button primary | bg `primary`, teks putih (light) / hitam (dark), radius `radius-sm`, padding 12×18px, hover→`primary-dark`, disabled→abu `#D9D9D9` |
-| Button outline | border 1.5px `primary`, teks `primary`, bg transparan |
-| Button destructive | bg `danger`, teks putih |
+| Button primary | bg `primary`, teks `onPrimary` (putih di Light `#FFFFFF` / hitam di Dark `#111111`), **rounded `12 dp`** (diperbarui 2026-12-05 untuk seluruh tombol aksi global termasuk `LoadingButton` & CTA), padding 12×18px, hover→`primary-dark`, disabled→abu `#D9D9D9` |
+| Button outline | border 1.5px `primary`, teks `primary`, bg transparan, **rounded `12 dp`** |
+| Button destructive | bg `danger`, teks putih, **rounded `12 dp`** |
+| Kapsul filter, chip & badge | Tetap **pill `999 dp`**; icon button & FAB tetap lingkaran |
 | Input default | border 1px `border`, bg `surface`, radius `radius-sm`, padding 10×12px |
 | Input focus | border 1.5px `primary` |
 | Input error | border 1.5px `danger`, teks pesan error warna `danger` 12px di bawah field |
 | Disabled | Button → bg `#D9D9D9` teks putih, cursor not-allowed; input tidak bisa diketik, opacity 0.6 |
 | Toggle switch (on) | bg `primary`, thumb putih |
 | Toggle switch (off) | bg `#D9D9D9`, thumb putih |
-| Bottom navigation | bg `surface`, ikon aktif `primary` + label `primary`, ikon nonaktif `text-secondary` |
+| Bottom navigation | **Floating pill transparan** (`StadiumBorder`, tinggi `68 dp`, margin sisi `16 dp`, jarak `10 dp` di atas inset sistem; area luar transparan meneruskan tap & scroll; clearance `90 dp` + inset bawah sistem pada 4 tab scrollable; bersembunyi saat keyboard aktif). Light: `#FFFFFF` + border `1 dp` `#E2E8F0` + 2 bayangan melayang. Dark: `#18181B` + border `1 dp` `#2E2E2E` + bayangan melayang. |
 | Bubble chat | Pesan sendiri: bg `primary`, teks kontras (lihat aturan kontras). Pesan lawan bicara: bg `surface` + border `border`, teks `text` |
 
 ### 2.7 Logo & Aset Brand
 
 **Varian tersedia:**
 - **Wordmark terang** (`lostfound-logo-simple.svg` / `.png`): teks hitam `#111111` + aksen kuning `#F5C400`. Kaca pembesar menggantikan huruf "o" di "Lost" (berisi pin lokasi di dalamnya), tanda "&" berwarna kuning, garis ornamen + diamond di bawah teks. Rasio sekitar 5:1 (horizontal). Untuk login, layar landing, dan konteks latar terang ukuran besar.
-- **Wordmark gelap** (`lostfound-logo-dark-simple.svg` / `.png`): teks putih + aksen kuning `#F5C400`. **Belum dipakai di app** karena tema gelap belum tersedia; PNG perlu dicek ulang (tepi teks terlihat bergerigi/ada efek shadow di pratinjau — mungkin perlu export ulang tanpa shadow bila memang ada di file).
-- **Ikon persegi** (kaca pembesar + pin saja, tanpa teks): untuk launcher icon, favicon, avatar, dan logo kecil di header app bar Beranda. File terpisah dari wordmark (sudah dimiliki user).
+- **Wordmark gelap** (`lostfound-logo-dark-simple.svg` / `.png`): teks putih + aksen kuning `#F5C400`. **Aktif dipakai di app sejak 2026-12-05** melalui `AppLogo` berdasarkan `Brightness` — Light memakai `assets/images/logo/lostfound-logo-simple.svg` dan Dark memakai `assets/images/logo/lostfound-logo-dark-simple.svg`. Pada salinan di repo mobile, latar `<rect fill="#111111"/>` dihapus dan lingkaran lensa kaca pembesar diubah menjadi `fill="none"` transparan agar menyatu mulus dengan `#0A0A0A`/`#141414` (file sumber resmi di `PBL\Attachments\` tetap utuh).
+- **Ikon persegi** (`lostfound-icon.png`): kaca pembesar + pin saja, tanpa teks, untuk launcher icon, favicon, avatar, dan Tentang Aplikasi (`72 dp`). Header Beranda saat ini merender `AppLogo` (`180 dp`).
 
 **Aturan pakai:**
 - Garis ornamen + diamond hanya untuk ukuran besar (login/landing); jangan dipakai di app bar atau ukuran kecil (pakai ikon persegi).
@@ -220,6 +218,9 @@ Dihapus karena autentikasi user mobile memakai Google SSO; pemulihan akun dilaku
 
 > [!info] Pembaruan 2026-11-29 (`Ajax-261129-01` PR #38 `38aedb7` & `Ajax-261129-03` PR #39 `3713d56`, `lostfound-mobile`)
 > Baris filter Beranda memakai **kapsul hitam full-width** (`AppColors.primary`, `radius 999`, tinggi `44 dp`, padding halaman horizontal `24 dp`, sejajar dengan search bar dan grid kartu) berisi 3 tab sama lebar (`Terbaru`, `Hilang`, `Ditemukan`; tab aktif kuning `AppColors.accentYellow` teks hitam bold, non-aktif transparan teks putih `AppColors.onPrimary`). Daftar laporan memakai **grid 2 kolom kartu putih standar** (`FeedReportCard` non-featured, `AppColors.surface`) sejak baris pertama — kartu hitam besar (*featured card*) dihapus.
+
+> [!info] Pembaruan 2026-12-05 (`Ajax-261205-01` s.d. `06`, `lostfound-mobile`)
+> Kanvas Beranda memakai **Light `#F4F5F7` / Dark `#0A0A0A`**, header merender **`AppLogo` (`180 dp`)** sesuai tema, sedangkan kartu feed & search bar memakai **`AppTheme.surfaceDecoration`** (border `1 dp` + gradien/bayangan halus). **Kapsul filter** di Light Mode memakai permukaan putih `#FFFFFF` + border `#E2E8F0` + tab aktif kuning `#F5C400` teks hitam (Dark: `#141414` + border `#262626` + tab aktif kuning `#F5C400` teks hitam). Label jenis laporan memakai **`success` (`#4ADE80` Dark / `#15803D` Light)** untuk `"Ditemukan"` dan **`labelLost` (`#FB923C` Dark / `#A84106` Light)** untuk `"Hilang"`. **Bottom Navigation** kini berupa **floating pill transparan** (`StadiumBorder`, `68 dp`) di atas konten scrollable.
 
 **Elemen:**
 - Header: logo kecil kiri, avatar bulat kanan (background gradasi hitam→kuning, berisi inisial), ikon lonceng notifikasi tanpa badge angka (tap → layar Notifikasi §5.16).
@@ -392,6 +393,9 @@ Dihapus karena autentikasi user mobile memakai Google SSO; pemulihan akun dilaku
 > - **Toggle push sudah disembunyikan** — flag `_showPushToggle = false` (bertanda `TODO(ui-gap)`, dipulihkan saat FCM bisa unsubscribe). Jadi grup "Notifikasi & Privasi" saat ini **tidak menampilkan** toggle notifikasi push.
 > - **Toggle WhatsApp kini persisten** — nilai tidak stale lagi (`User.copyWith` + `ApiClient.saveCachedUser`); penyebab lama: cache user hanya ditulis saat `googleLogin`. Endpoint pengisian nomor tetap belum ada ([[Nomor WhatsApp Pengguna - Lost&Found]]).
 > - **Teks "Tema gelap belum tersedia." dihapus.** Pilihan tema gelap masih belum tersedia.
+
+> [!info] Pembaruan implementasi 2026-12-05 (`Ajax-261205-01`, `lostfound-mobile`)
+> - **Pilihan Tema Aplikasi (`Sistem / Terang / Gelap`) kini sudah diimplementasikan & persisten** melalui `ThemeController` + `SharedPreferences` (`app_theme_mode`, default `ThemeMode.system`), dibaca sebelum render pertama aplikasi.
 
 **Elemen:**
 - Grup "Tampilan": Tema aplikasi (Sistem/Terang/Gelap).
