@@ -2,8 +2,8 @@
 type: design
 project: lost-found
 status: active
-updated: 2026-12-05
-summary: Spesifikasi UI mobile dan admin dengan autentikasi Google SSO; UI v3 (figcraft) + token warna app_colors.dart, koreksi perilaku, logo baru (§2.7), dan standar animasi UI (§2.8). 2026-11-04: keputusan Opsi A push notification — lonceng tanpa badge, layar Notifikasi (§5.16) tetap empty state, toggle push (§5.19) tetap ditunda. 2026-11-29: Beranda (§5.6) memakai kapsul filter hitam full-width + grid 2 kolom kartu putih standar; Detail Barang (§5.9) memakai 4 kartu putih bersubheader seragam; PR #41 (`8f58c76`, `Ajax-261129-06` s.d. `09`, 23 commit) menambahkan sistem animasi & mikro-interaksi bawaan Flutter yang menghormati *reduced motion* (`MediaQuery.disableAnimationsOf`) di seluruh layar mobile. 2026-12-05: merge branch `feature/ui/theme-dark-light-and-buttons` (`9627a30`, `Ajax-261205-01` s.d. `06`, 17 commit) ke `develop` — Light Mode diperbarui ke abu muda netral `#F4F5F7` terverifikasi WCAG AA, Dark Mode aktif penuh via `AppPalette`, dekorasi permukaan terpusat (`AppTheme.surfaceDecoration`), tombol aksi global rounded `12 dp`, `AppLogo` memakai SVG resmi Light/Dark dengan latar & lensa Dark transparan, floating pill bottom nav transparan, serta tema `Sistem / Terang / Gelap` persisten di Pengaturan.
+updated: 2026-12-09
+summary: Spesifikasi UI mobile dan admin dengan autentikasi Google SSO; UI v3 (figcraft) + token warna app_colors.dart, koreksi perilaku, logo baru (§2.7), dan standar animasi UI (§2.8). 2026-11-04: keputusan Opsi A push notification — lonceng tanpa badge, layar Notifikasi (§5.16) tetap empty state, toggle push (§5.19) tetap ditunda. 2026-11-29: Beranda (§5.6) memakai kapsul filter hitam full-width + grid 2 kolom kartu putih standar; Detail Barang (§5.9) memakai 4 kartu putih bersubheader seragam; PR #41 (`8f58c76`, `Ajax-261129-06` s.d. `09`, 23 commit) menambahkan sistem animasi & mikro-interaksi bawaan Flutter yang menghormati *reduced motion* (`MediaQuery.disableAnimationsOf`) di seluruh layar mobile. 2026-12-05: merge branch `feature/ui/theme-dark-light-and-buttons` (`9627a30`, `Ajax-261205-01` s.d. `06`, 17 commit) ke `develop` — Light Mode diperbarui ke abu muda netral `#F4F5F7` terverifikasi WCAG AA, Dark Mode aktif penuh via `AppPalette`, dekorasi permukaan terpusat (`AppTheme.surfaceDecoration`), tombol aksi global rounded `12 dp`, `AppLogo` memakai SVG resmi Light/Dark dengan latar & lensa Dark transparan, floating pill bottom nav transparan, serta tema `Sistem / Terang / Gelap` persisten di Pengaturan. 2026-12-09: sinkronisasi pasca-merge ke `develop` — permukaan kartu Dark Mode diperbarui ke 1A Matte (`#222226` → `#1A1A1E`, border `#34343B`, WCAG AA ≥ 5,73:1), Logo C1 (`Plus Jakarta Sans` `<path>` murni, header Beranda `144 dp`, nama brand diseragamkan `Lost&Found`) disinkronkan ke vault `PBL/Attachments/`, Beranda dibatasi 10 laporan `pending` terbaru + tombol "Lihat semua", Cari memuat laporan `pending` tanpa auto-focus dengan pagination `1, 2, 3`, metadata kartu memisahkan baris lokasi & waktu (`w600`), serta alur auto-chat klaim + tombol WhatsApp pada status `pending` & `accepted`.
 ---
 
 # Campus Lost & Found (CLF) — Design Specification
@@ -39,19 +39,19 @@ Palet brand: **hitam-kuning**. Warna status (Pending/Returned/Rejected/Closed) t
 | `neutral` | `#475467` | `#9AA3B8` | Status netral: *Closed*, *Withdrawn* |
 | `neutral-soft` | `#EEF0F3` | `#232838` | Background badge neutral |
 | `bg` | `#F4F5F7` | `#0A0A0A` | Background layar/canvas (Light diperbarui 2026-12-05 dari krem `#F6F1E7`; Dark aktif selaras Dashboard Admin Filament) |
-| `surface` | `#FFFFFF` | `#141414` | Background kartu, input, panel |
+| `surface` | `#FFFFFF` | `#1A1A1E` | Background kartu, input, panel (Dark 1A Matte fallback solid `#1A1A1E`, diperbarui 2026-12-09) |
 | `text` | `#111111` | `#F5F5F5` | Teks utama |
 | `text-secondary` | `#526071` | `#A3A3A3` | Teks sekunder, label, caption, placeholder |
 | `nav-inactive` | `#526071` | `#737373` | Ikon nav nonaktif (Light sama dengan `textSecondary`) |
-| `border` | `#E2E8F0` | `#262626` | Border kartu, input, divider |
+| `border` | `#E2E8F0` | `#34343B` | Border kartu, input, divider (Dark 1A Matte `#34343B`, diperbarui 2026-12-09) |
 | `photo-placeholder` | `#E8ECF1` | `#1F1F1F` | Placeholder kotak foto di form laporan |
 
-**Token tambahan & implementasi aktif (`lib/utils/app_colors.dart` & `lib/utils/app_theme.dart`, diperbarui 2026-12-05):**
+**Token tambahan & implementasi aktif (`lib/utils/app_colors.dart` & `lib/utils/app_theme.dart`, diperbarui 2026-12-09):**
 
-- **Light Mode & Dark Mode via `AppPalette` (`ThemeExtension`):** Kedua tema kini aktif diimplementasikan di mobile (`AppTheme.lightTheme` dan `AppTheme.darkTheme`), dengan Dark Mode selaras Dashboard Admin Filament (`bg: #0A0A0A`, `surface: #141414`, `primary: #F5C400`, `onPrimary: #111111`). Seluruh pasangan teks & badge pada tabel di atas terverifikasi **WCAG AA ≥ 4,5:1** (`Ajax-261205-02` & `05`).
+- **Light Mode & Dark Mode via `AppPalette` (`ThemeExtension`):** Kedua tema aktif diimplementasikan di mobile (`AppTheme.lightTheme` dan `AppTheme.darkTheme`), dengan kanvas Dark Mode `#0A0A0A` (selaras Dashboard Admin Filament), `primary: #F5C400`, `onPrimary: #111111`, dan kanvas Light Mode `#F4F5F7` tetap. Seluruh pasangan teks & badge pada tabel di atas terverifikasi **WCAG AA ≥ 5,73:1** pada kedua stop permukaan Dark 1A Matte (`Ajax-261209-06`) dan **≥ 4,5:1** pada Light Mode (`Ajax-261205-02` & `05`).
 - **`text-on-ink` (`#CFCABF`):** Teks di atas latar tinta/gelap (disetujui user 2026-11-01).
 - **Dekorasi permukaan terpusat (`AppTheme.surfaceDecoration` / `AppSurface` / `AppSurfaceCard`):**
-  - **Dark Mode:** gradien vertikal halus `#191919` → `#141414`, border `1 dp` `#262626`, dan bayangan halus (hitam 32%, offset `(0, 4)`, blur `12`).
+  - **Dark Mode (1A Matte, `Ajax-261209-06`):** gradien vertikal `#222226` → `#1A1A1E` (fallback solid `surface` `#1A1A1E`), border `1 dp` `#34343B`, dan bayangan hitam halus (`#52000000`, offset `(0, 4)`, blur radius `12 dp`).
   - **Light Mode:** warna dasar `#FFFFFF`, border `1 dp` `#E2E8F0`, dan dua bayangan ringan (hitam 5,9% offset `(0, 2)` blur `8`, serta hitam 3,9% offset `(0, 1)` blur `2`).
 
 > [!note] Pemetaan ke kode
@@ -124,17 +124,19 @@ Daftar kategori **tetap** (sesuai ERD): Buku, Elektronik, Jaket/Kemeja, Dompet, 
 
 ### 2.7 Logo & Aset Brand
 
-**Varian tersedia:**
-- **Wordmark terang** (`lostfound-logo-simple.svg` / `.png`): teks hitam `#111111` + aksen kuning `#F5C400`. Kaca pembesar menggantikan huruf "o" di "Lost" (berisi pin lokasi di dalamnya), tanda "&" berwarna kuning, garis ornamen + diamond di bawah teks. Rasio sekitar 5:1 (horizontal). Untuk login, layar landing, dan konteks latar terang ukuran besar.
-- **Wordmark gelap** (`lostfound-logo-dark-simple.svg` / `.png`): teks putih + aksen kuning `#F5C400`. **Aktif dipakai di app sejak 2026-12-05** melalui `AppLogo` berdasarkan `Brightness` — Light memakai `assets/images/logo/lostfound-logo-simple.svg` dan Dark memakai `assets/images/logo/lostfound-logo-dark-simple.svg`. Pada salinan di repo mobile, latar `<rect fill="#111111"/>` dihapus dan lingkaran lensa kaca pembesar diubah menjadi `fill="none"` transparan agar menyatu mulus dengan `#0A0A0A`/`#141414` (file sumber resmi di `PBL\Attachments\` tetap utuh).
-- **Ikon persegi** (`lostfound-icon.png`): kaca pembesar + pin saja, tanpa teks, untuk launcher icon, favicon, avatar, dan Tentang Aplikasi (`72 dp`). Header Beranda saat ini merender `AppLogo` (`180 dp`).
+**Nama tampilan aplikasi resmi (`Ajax-261209-08`, diperbarui 2026-12-09):** diseragamkan menjadi **`Lost&Found`** pada seluruh tampilan user-facing (`MaterialApp` title, Tentang Aplikasi, Bantuan & FAQ, Profil, fallback notifikasi FCM, label Android `Lost&amp;Found`, serta `CFBundleDisplayName` / `CFBundleName` iOS).
 
-**Aturan pakai:**
-- Garis ornamen + diamond hanya untuk ukuran besar (login/landing); jangan dipakai di app bar atau ukuran kecil (pakai ikon persegi).
-- SVG = sumber utama; PNG = hasil export.
-- Jangan memakai wordmark penuh di bawah lebar sekitar 160 px (pakai ikon persegi).
+**Varian tersedia (Logo C1, rasio `632:132`):**
+- **Konstruksi Wordmark C1 (`Ajax-261209-08`):** huruf **L**, **st**, dan **Found** menggunakan outline glyph **`Plus Jakarta Sans` Bold (700)**, dan karakter **`&`** menggunakan **`Plus Jakarta Sans` SemiBold (600)** kuning **`#F5C400`**. Seluruh glyph dikonversi menjadi elemen SVG `<path>` murni (tanpa `<text>`, raster, atau referensi font eksternal) sehingga anti-fallback lintas perangkat. Kaca pembesar besar (~1,15× tinggi L, inner ring + cincin gagang emas, kilau kiri atas, pin berlubang ink, gagang 45°) menggantikan huruf "o" di "Lost", dilengkapi garis aksen modern dual-tone + diamond di bawah teks (`fill="none"` untuk menjaga opasitas di Flutter).
+- **Wordmark terang (`lostfound-logo-simple.svg`):** teks hitam `#111111`, `&` kuning `#F5C400`, lensa kaca pembesar **`#FFF9E6`**, latar transparan, garis kiri opasitas 28%. Untuk Login (`AuthScreen`, maks. `326 dp` di panel putih pada tema terang), `IntroScreen`, dan header Beranda tema terang.
+- **Wordmark gelap (`lostfound-logo-dark-simple.svg`):** teks putih, `&` kuning `#F5C400`, **lensa kaca pembesar & latar transparan** (`fill="none"`), garis kiri opasitas 35%, menyatu dengan kanvas `#0A0A0A` dan kartu 1A Matte `#222226` → `#1A1A1E`. Aktif dipakai di app melalui `AppLogo` berdasarkan `Brightness`.
+- **Ikon persegi (`lostfound-icon.png`):** kaca pembesar + pin saja, tanpa teks, untuk launcher icon, favicon, avatar, dan Tentang Aplikasi (`72 dp`). Header Beranda merender **`AppLogo` lebar `144 dp`** (`Ajax-261209-09`, diperkecil dari `180 dp` agar proporsional dan sejajar dengan avatar).
 
-**Lokasi aset:** `assets/images/logo/` di repo `lostfound-mobile` (ditetapkan di Ajax-261030-02).
+**Aturan pakai & sinkronisasi:**
+- Garis ornamen + diamond merupakan bagian dari wordmark C1; untuk ukuran ikon kecil/launcher tetap gunakan ikon persegi (`lostfound-icon.png`).
+- SVG = sumber utama (`<path>` murni); PNG wordmark lama dan wordmark serif lama telah dihapus dari repo mobile, dan kedua SVG Logo C1 telah disinkronkan ke `PBL\Attachments\` agar vault dan repo memakai satu versi logo yang sama.
+
+**Lokasi aset:** `assets/images/logo/` di repo `lostfound-mobile` dan `PBL\Attachments\` di vault Obsidian.
 
 > [!info] UI v3 2026-11-01 — aset & font
 > Logo dipakai lewat widget `app_logo.dart` (SVG via `flutter_svg`, sudah menjadi dependency). Font **Plus Jakarta Sans dibundel lokal, 4 bobot**. Sumber desain UI v3: `D:\PBL\Lost&Found.figcraft`.
@@ -220,23 +222,34 @@ Dihapus karena autentikasi user mobile memakai Google SSO; pemulihan akun dilaku
 > Baris filter Beranda memakai **kapsul hitam full-width** (`AppColors.primary`, `radius 999`, tinggi `44 dp`, padding halaman horizontal `24 dp`, sejajar dengan search bar dan grid kartu) berisi 3 tab sama lebar (`Terbaru`, `Hilang`, `Ditemukan`; tab aktif kuning `AppColors.accentYellow` teks hitam bold, non-aktif transparan teks putih `AppColors.onPrimary`). Daftar laporan memakai **grid 2 kolom kartu putih standar** (`FeedReportCard` non-featured, `AppColors.surface`) sejak baris pertama — kartu hitam besar (*featured card*) dihapus.
 
 > [!info] Pembaruan 2026-12-05 (`Ajax-261205-01` s.d. `06`, `lostfound-mobile`)
-> Kanvas Beranda memakai **Light `#F4F5F7` / Dark `#0A0A0A`**, header merender **`AppLogo` (`180 dp`)** sesuai tema, sedangkan kartu feed & search bar memakai **`AppTheme.surfaceDecoration`** (border `1 dp` + gradien/bayangan halus). **Kapsul filter** di Light Mode memakai permukaan putih `#FFFFFF` + border `#E2E8F0` + tab aktif kuning `#F5C400` teks hitam (Dark: `#141414` + border `#262626` + tab aktif kuning `#F5C400` teks hitam). Label jenis laporan memakai **`success` (`#4ADE80` Dark / `#15803D` Light)** untuk `"Ditemukan"` dan **`labelLost` (`#FB923C` Dark / `#A84106` Light)** untuk `"Hilang"`. **Bottom Navigation** kini berupa **floating pill transparan** (`StadiumBorder`, `68 dp`) di atas konten scrollable.
+> Kanvas Beranda memakai **Light `#F4F5F7` / Dark `#0A0A0A`**, sedangkan kartu feed & search bar memakai **`AppTheme.surfaceDecoration`** (border `1 dp` + gradien/bayangan halus). **Kapsul filter** di Light Mode memakai permukaan putih `#FFFFFF` + border `#E2E8F0` + tab aktif kuning `#F5C400` teks hitam (Dark: `#1A1A1E` + border `#34343B` + tab aktif kuning `#F5C400` teks hitam). Label jenis laporan memakai **`success` (`#4ADE80` Dark / `#15803D` Light)** untuk `"Ditemukan"` dan **`labelLost` (`#FB923C` Dark / `#A84106` Light)** untuk `"Hilang"`. **Bottom Navigation** kini berupa **floating pill transparan** (`StadiumBorder`, `68 dp`) di atas konten scrollable.
+
+> [!info] Pembaruan 2026-12-09 (`Ajax-261209-03`, `04`, `06`, `07`, `08`, `09`, `lostfound-mobile`)
+> - **Header & Guard:** header merender **Logo C1 `AppLogo` (`144 dp`)** sesuai tema; `HomeScreen` dan `HomeProfileAvatar` dilengkapi guard `ProviderNotFoundException` (fallback avatar `?` tanpa crash bila `AuthProvider` absen, sapaan `displayFirstName` tetap berlaku saat ada).
+> - **Batas 10 Laporan Terbaru + "Lihat semua":** Beranda meminta 10 laporan `pending` per sumber dan menampilkan **maksimal 10 kartu terbaru** (untuk tab `Terbaru`, `Hilang`, maupun `Ditemukan`), diikuti tombol **"Lihat semua"** (rounded `12 dp`) di bawah grid yang berpindah ke tab **Cari** melalui `MainTabScreen` (`onOpenSearch`) tanpa menambah rute baru.
+> - **Metadata Kartu Terpisah (`ReportCardMetadata`):** `FeedReportCard` (dan `ReportCard` di Cari/Laporan Saya) memisahkan baris **lokasi** di atas dan **waktu/tanggal** (`w600`) di bawah dengan jarak `4 dp` (tanpa pemisah ` · ` dan tanpa ikon lokasi agar kedua baris rata kiri; nilai kosong/null tidak dirender).
 
 **Elemen:**
-- Header: logo kecil kiri, avatar bulat kanan (background gradasi hitam→kuning, berisi inisial), ikon lonceng notifikasi tanpa badge angka (tap → layar Notifikasi §5.16).
+- Header: Logo C1 `AppLogo` (`144 dp`) kiri, avatar bulat kanan (`HomeProfileAvatar`, warna solid tema, berisi inisial / fallback `?`).
 - Search bar singkat (tap → ke layar Cari).
 - **Kapsul filter hitam full-width** (`AppColors.primary`, `radius 999`, tinggi `44 dp` dengan padding internal `4 dp` di tiap sisi dan tinggi tab `36 dp`, padding halaman horizontal `24 dp`, sejajar dengan search bar dan grid kartu) yang memuat 3 tab sama lebar (`Terbaru`, `Hilang`, `Ditemukan`, celah `4 dp`, `FittedBox.scaleDown` bila ruang menyempit): tab aktif berlatar kuning (`AppColors.accentYellow`) dengan teks hitam bold, tab non-aktif transparan dengan teks putih (`AppColors.onPrimary`, bobot 500).
-- **Grid 2 kolom kartu putih standar** (`FeedReportCard` non-featured, `AppColors.surface`) sejak baris pertama (kartu hitam besar / *featured card* di urutan pertama dihapus; tiap baris mengisi indeks `row * 2` dan `row * 2 + 1`, dan bila jumlah item ganjil, kartu terakhir tetap menempati 1 kolom kiri dan menyisakan kolom kanan). Tiap kartu menampilkan foto thumbnail, nama barang, label "Kehilangan" (`label-lost`) / "Menemukan" (`success`), lokasi (nama gedung) + waktu relatif.
+- **Grid 2 kolom kartu standar** (`FeedReportCard` non-featured, maks. **10 kartu terbaru** `status=pending`) sejak baris pertama (kartu hitam besar / *featured card* di urutan pertama dihapus; tiap baris mengisi indeks `row * 2` dan `row * 2 + 1`, dan bila jumlah item ganjil, kartu terakhir tetap menempati 1 kolom kiri dan menyisakan kolom kanan), diikuti tombol **"Lihat semua"** di bawah grid untuk membuka tab Cari. Tiap kartu menampilkan foto thumbnail, nama barang, label "Kehilangan" (`label-lost`) / "Menemukan" (`success`), serta dua baris terpisah (`ReportCardMetadata`, jarak `4 dp`): lokasi (nama gedung) di atas dan waktu relatif (`timeAgo()`, bobot `w600`) di bawah.
 - Pull-to-refresh, empty state ("Belum ada laporan" + tombol buat laporan).
 - Bottom navigation 5 ikon: Beranda, Cari, **+ Lapor** (FAB tengah menonjol, bg hitam, ikon plus putih), Chat (badge jumlah pesan belum dibaca), Profil.
 
 **Stitch prompt:** Buatkan home feed mobile app untuk aplikasi lost & found kampus. Header dengan avatar bulat kanan (gradasi hitam ke kuning keemasan) dan ikon bell dengan badge notifikasi. Search bar di bawah header. Baris chip filter horizontal-scroll (Semua aktif bg hitam teks putih, lainnya outline). List kartu vertikal — tiap kartu: foto kiri, nama barang, label "Kehilangan" warna oranye atau "Menemukan" warna hijau (bold, uppercase kecil), nama gedung & waktu relatif abu-abu kecil, badge status warna (oranye=Pending, kuning=Claimed, hijau=Returned). Bottom navigation 5 ikon (home, search, tombol plus mengambang di tengah berwarna hitam dengan ikon plus putih, chat bubble dengan badge kecil, user/profil), yang otomatis hilang saat scroll ke bawah dan muncul lagi saat scroll ke atas. Font Plus Jakarta Sans, palet hitam-kuning: primary hitam `#111111`, aksen kuning `#F5C400`, sangat minimalis, tanpa shadow berlebihan.
 
 ### 5.7 Cari & Filter
+
+> [!info] Pembaruan 2026-12-09 (`Ajax-261209-04`, `05`, `07`, `lostfound-mobile`)
+> - **Pemuatan Awal Aktif & Tanpa Auto-Focus:** Saat tab Cari dibuka (baik dari bottom nav maupun tombol "Lihat semua" di Beranda via `MainTabScreen`), layar **langsung memuat semua laporan aktif (`status=pending` saja, tanpa `claimed`/`returned`)** tanpa auto-focus keyboard (input menunggu fokus dari pengguna). State Cari dipertahankan saat berpindah tab (`IndexedStack`).
+> - **Pagination Bernomor `1, 2, 3`:** Hasil menampilkan **10 item per halaman** dengan kontrol pagination tombol bernomor (menampilkan 3 nomor halaman dalam rentang bergerak seperti `1, 2, 3`, ditambah tombol sebelumnya & berikutnya; target sentuh ≥ `48 dp`, kontras ≥ `4,5:1` di Light & Dark Mode). Perubahan kata kunci (debounce `300 ms` dengan pembatalan respons basi) atau perubahan filter otomatis **mereset ke halaman 1**.
+> - **Metadata Kartu Terpisah:** `ReportCard` (list satu kolom) memisahkan baris lokasi di atas dan tanggal lokal (`formatDate()`, `w600`) di bawah dengan jarak `4 dp` tanpa pemisah ` · `.
+
 **Elemen:**
-- Search bar auto-focus, tombol batal kanan.
+- Search bar (tanpa auto-focus; menunggu tap pengguna), tombol batal kanan.
 - Tombol "Filter" membuka bottom-sheet: jenis (Hilang/Ditemukan), kategori (chip multi-select), **gedung** (dropdown dari master gedung), rentang tanggal, tombol "Terapkan Filter" (hitam penuh) & "Reset" (outline). **Status dihapus dari filter 2026-11-01** (UI v3) — daftar publik hanya menampilkan `pending`, jadi filter status tidak relevan.
-- Hasil pencarian: list kartu (format sama seperti Beranda).
+- Hasil pencarian: list kartu satu kolom (`ReportCard`, 10 item/halaman) dengan kontrol pagination bernomor `1, 2, 3` + prev/next di bawah daftar (dengan clearance di atas floating bottom nav).
 - Riwayat pencarian terakhir (chip) saat search bar kosong.
 - Empty state: "Tidak ditemukan hasil untuk pencarian ini".
 
@@ -293,8 +306,9 @@ Dihapus karena autentikasi user mobile memakai Google SSO; pemulihan akun dilaku
 
 ### 5.10 Form Pengajuan Claim
 
-> [!note] Implementasi 2026-10-30 (Ajax-261030-03, `feature/claim/direct-claim-flow`)
+> [!note] Implementasi 2026-10-30 (Ajax-261030-03, `feature/claim/direct-claim-flow`) & Pembaruan 2026-12-09 (PR #50 / `Ajax-261209-01`)
 > **Dropdown laporan sendiri kini opsional** (switch default OFF). Laporan target (temuan/hilang) ditampilkan sebagai kartu non-editable. Dua konstruktor: `.forFoundReport()` (pemilik klaim temuan) dan `.forLostReport()` (penemu klaim hilang). Switch "Tautkan laporan saya" memuat dropdown lazy (`mine=true&status=pending&per_page=50`) hanya bila ON. Kode laporan target (`code`) dipakai di kartu.
+> **Auto-masuk ruang chat (PR #50 / `Ajax-261209-01`):** setelah pengajuan claim berhasil dibuat, app memanggil `createConversation` dengan ID klaim baru, mengganti layar form dengan `ClaimDetailScreen`, lalu langsung membuka `ChatScreen` (dengan guard rute aktif agar respons yang tertahan saat animasi Back tidak mengganti layar asal); menekan Back dari ruang chat kembali ke `ClaimDetailScreen`. Bila pembuatan conversation gagal, snackbar sukses tetap tampil dan `ClaimDetailScreen` tetap terbuka.
 
 **Elemen:**
 - Header back + judul "Ajukan Claim".
@@ -321,7 +335,10 @@ Dihapus karena autentikasi user mobile memakai Google SSO; pemulihan akun dilaku
 > [!warning] Akan berubah
 > UI berubah di [[Claim Dua Arah dan Serah Terima oleh Pengguna - Lost&Found]]: tambah tombol "Barang Sudah Diserahkan" (claimant & finder) dan "Batalkan Claim" (claimant).
 
-**Elemen:** ringkasan barang, badge status claim, tanggal pengajuan, catatan admin (tampil jika claim ditolak), tombol "Buka Chat". Jika barang sudah diserahkan: section "Bukti Serah Terima" berisi foto bukti, "Diserahkan pada [tanggal, jam]", "Oleh: [nama]".
+> [!info] Pembaruan 2026-12-09 (PR #42 `Bob-261208-01` & PR #52 `Ajax-261209-02`)
+> Tombol **WhatsApp** di `ClaimDetailScreen` kini tampil pada status **`pending` dan `accepted`** apabila `counterpartWhatsapp` tersedia (setelah `trim()`, dari backend `counterpartWhatsAppFor()` yang mengecek izin opt-in & validitas nomor). Tombol tetap disembunyikan pada status **`returned`, `rejected`, dan `withdrawn`** (serta bila nomor kosong/opt-out). Data `widget.claim` awal langsung dipakai sembari reload `GET /api/claims/{id}` berjalan dengan guard `mounted` & `_claimRequestVersion`.
+
+**Elemen:** ringkasan barang, badge status claim, tanggal pengajuan, catatan admin (tampil jika claim ditolak), tombol "Buka Chat", tombol WhatsApp (tampil pada status `pending` & `accepted` bila nomor lawan tersedia). Jika barang sudah diserahkan: section "Bukti Serah Terima" berisi foto bukti, "Diserahkan pada [tanggal, jam]", "Oleh: [nama]".
 
 **Stitch prompt:** Buatkan layar detail claim mobile app. Atas: kartu ringkasan barang (foto kecil, nama, kode) dengan badge status hijau "Diterima". Di bawahnya info tanggal pengajuan, lalu tombol outline "Buka Chat". Di bagian bawah section "Bukti Serah Terima": foto besar berradius 12px, caption abu-abu "Diserahkan pada 30 Sep 2026, 10:30 · Oleh: Admin Kampus". Font Plus Jakarta Sans, palet hitam-kuning.
 
