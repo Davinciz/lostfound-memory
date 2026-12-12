@@ -2,8 +2,8 @@
 type: design
 project: lost-found
 status: active
-updated: 2026-12-09
-summary: Spesifikasi UI mobile dan admin dengan autentikasi Google SSO; UI v3 (figcraft) + token warna app_colors.dart, koreksi perilaku, logo baru (§2.7), dan standar animasi UI (§2.8). 2026-11-04: keputusan Opsi A push notification — lonceng tanpa badge, layar Notifikasi (§5.16) tetap empty state, toggle push (§5.19) tetap ditunda. 2026-11-29: Beranda (§5.6) memakai kapsul filter hitam full-width + grid 2 kolom kartu putih standar; Detail Barang (§5.9) memakai 4 kartu putih bersubheader seragam; PR #41 (`8f58c76`, `Ajax-261129-06` s.d. `09`, 23 commit) menambahkan sistem animasi & mikro-interaksi bawaan Flutter yang menghormati *reduced motion* (`MediaQuery.disableAnimationsOf`) di seluruh layar mobile. 2026-12-05: merge branch `feature/ui/theme-dark-light-and-buttons` (`9627a30`, `Ajax-261205-01` s.d. `06`, 17 commit) ke `develop` — Light Mode diperbarui ke abu muda netral `#F4F5F7` terverifikasi WCAG AA, Dark Mode aktif penuh via `AppPalette`, dekorasi permukaan terpusat (`AppTheme.surfaceDecoration`), tombol aksi global rounded `12 dp`, `AppLogo` memakai SVG resmi Light/Dark dengan latar & lensa Dark transparan, floating pill bottom nav transparan, serta tema `Sistem / Terang / Gelap` persisten di Pengaturan. 2026-12-09: sinkronisasi pasca-merge ke `develop` — permukaan kartu Dark Mode diperbarui ke 1A Matte (`#222226` → `#1A1A1E`, border `#34343B`, WCAG AA ≥ 5,73:1), Logo C1 (`Plus Jakarta Sans` `<path>` murni, header Beranda `144 dp`, nama brand diseragamkan `Lost&Found`) disinkronkan ke vault `PBL/Attachments/`, Beranda dibatasi 10 laporan `pending` terbaru + tombol "Lihat semua", Cari memuat laporan `pending` tanpa auto-focus dengan pagination `1, 2, 3`, metadata kartu memisahkan baris lokasi & waktu (`w600`), serta alur auto-chat klaim + tombol WhatsApp pada status `pending` & `accepted`; dan pemolesan notifikasi Android (`ic_stat_lostfound`, `#D9A800`, channel `lostfound_general`, foreground banner Light/Dark 1A Matte).
+updated: 2026-12-12
+summary: Spesifikasi UI mobile dan admin dengan autentikasi Google SSO; UI v3 (figcraft) + token warna app_colors.dart, koreksi perilaku, logo baru (§2.7), dan standar animasi UI (§2.8). 2026-11-04: keputusan Opsi A push notification — lonceng tanpa badge, layar Notifikasi (§5.16) tetap empty state, toggle push (§5.19) tetap ditunda. 2026-11-29: Beranda (§5.6) memakai kapsul filter hitam full-width + grid 2 kolom kartu putih standar; Detail Barang (§5.9) memakai 4 kartu putih bersubheader seragam; PR #41 (`8f58c76`, `Ajax-261129-06` s.d. `09`, 23 commit) menambahkan sistem animasi & mikro-interaksi bawaan Flutter yang menghormati *reduced motion* (`MediaQuery.disableAnimationsOf`) di seluruh layar mobile. 2026-12-05: merge branch `feature/ui/theme-dark-light-and-buttons` (`9627a30`, `Ajax-261205-01` s.d. `06`, 17 commit) ke `develop` — Light Mode diperbarui ke abu muda netral `#F4F5F7` terverifikasi WCAG AA, Dark Mode aktif penuh via `AppPalette`, dekorasi permukaan terpusat (`AppTheme.surfaceDecoration`), tombol aksi global rounded `12 dp`, `AppLogo` memakai SVG resmi Light/Dark dengan latar & lensa Dark transparan, floating pill bottom nav transparan, serta tema `Sistem / Terang / Gelap` persisten di Pengaturan. 2026-12-09: sinkronisasi pasca-merge ke `develop` — permukaan kartu Dark Mode diperbarui ke 1A Matte (`#222226` → `#1A1A1E`, border `#34343B`, WCAG AA ≥ 5,73:1), Logo C1 (`Plus Jakarta Sans` `<path>` murni, header Beranda `144 dp`, nama brand diseragamkan `Lost&Found`) disinkronkan ke vault `PBL/Attachments/`, Beranda dibatasi 10 laporan `pending` terbaru + tombol "Lihat semua", Cari memuat laporan `pending` tanpa auto-focus dengan pagination `1, 2, 3`, metadata kartu memisahkan baris lokasi & waktu (`w600`), serta alur auto-chat klaim + tombol WhatsApp pada status `pending` & `accepted`; dan pemolesan notifikasi Android (`ic_stat_lostfound`, `#D9A800`, channel `lostfound_general`, foreground banner Light/Dark 1A Matte). 2026-12-12: sinkronisasi PR #61 (`Ajax-261212-01`) & rilis Mobile `v1.0.0` — layar Claim memakai format tanggal lokal Indonesia + dropdown ellipsis, `ChatScreen` anti-overflow keyboard pada `360×800` (composer 1–5 baris), dan `SettingsScreen` scrollable dengan tile informasi izin lokasi tanpa switch palsu.
 ---
 
 # Campus Lost & Found (CLF) — Design Specification
@@ -326,7 +326,10 @@ Dihapus karena autentikasi user mobile memakai Google SSO; pemulihan akun dilaku
 **Stitch prompt:** Buatkan layar "Laporan Saya" mobile app. Tab horizontal "Semua / Aktif / Selesai" di atas (tab aktif underline hitam). List kartu laporan sama seperti home feed, ditambah kode laporan kecil abu-abu di tiap kartu. Font Plus Jakarta Sans, palet hitam-kuning.
 
 ### 5.12 Claim Saya
-**Elemen:** judul "Claim Saya", list kartu claim (foto, nama barang, tanggal pengajuan, badge status claim), tap → Detail Claim, empty state.
+> [!info] Pembaruan 2026-12-12 (PR #61 `Ajax-261212-01`)
+> Tampilan tanggal di layar Claim (`MyClaimsScreen`, `ClaimDetailScreen`, `ClaimScreen`) kini memakai waktu lokal perangkat dengan format lokal Indonesia (termasuk jam untuk tanggal pengajuan dan serah terima pada detail claim), serta baris detail fleksibel agar tidak overflow pada lebar `360 px` dan skala teks `200%`. Dropdown laporan di `ClaimScreen` memakai `isExpanded: true` dan ellipsis 1 baris.
+
+**Elemen:** judul "Claim Saya", list kartu claim (foto, nama barang, tanggal pengajuan lokal Indonesia, badge status claim), tap → Detail Claim, empty state.
 
 **Stitch prompt:** Buatkan layar "Claim Saya" mobile app, list kartu claim — tiap kartu: foto barang kiri, nama barang dan tanggal pengajuan di tengah, badge status claim (oranye=Menunggu, hijau=Diterima, merah=Ditolak, abu=Dibatalkan) di kanan. Font Plus Jakarta Sans, palet hitam-kuning.
 
@@ -352,6 +355,9 @@ Dihapus karena autentikasi user mobile memakai Google SSO; pemulihan akun dilaku
 **Stitch prompt:** Buatkan layar daftar chat mobile app. Judul "Chat" di atas. List percakapan: avatar bulat inisial (gradasi hitam ke kuning) kiri, nama lawan bicara bold, preview pesan terakhir 1 baris abu-abu, label kecil nama barang terkait, waktu di kanan atas, badge bulat kuning dengan angka untuk pesan belum dibaca. Bottom navigation dengan tab Chat aktif. Font Plus Jakarta Sans, palet hitam-kuning.
 
 ### 5.15 Ruang Chat
+
+> [!info] Pembaruan 2026-12-12 (PR #61 `Ajax-261212-01`)
+> `ChatScreen` membatasi tinggi composer `1–5` baris dan membaca inset keyboard di atas `Scaffold` (pemberitahuan visibilitas hanya pada batas buka/tutup keyboard) agar bebas overflow pada viewport `360×800` dengan inset `300 px`. Widget `chat_report_reference.dart` membatasi judul `2` baris dan lokasi `1` baris dengan ellipsis.
 
 > [!warning] Akan berubah
 > Kartu konteks di bawah spesifikasi "kartu mini barang terkait" — usulan di [[Real-Time Chat - Lost&Found]] §Kartu Konteks di Ruang Chat (belum diputuskan). Tahap 1 read-only; tombol aksi menunggu endpoint plan [[Claim Dua Arah dan Serah Terima oleh Pengguna - Lost&Found]].
@@ -419,9 +425,13 @@ Dihapus karena autentikasi user mobile memakai Google SSO; pemulihan akun dilaku
 > [!info] Pembaruan implementasi 2026-12-05 (`Ajax-261205-01`, `lostfound-mobile`)
 > - **Pilihan Tema Aplikasi (`Sistem / Terang / Gelap`) kini sudah diimplementasikan & persisten** melalui `ThemeController` + `SharedPreferences` (`app_theme_mode`, default `ThemeMode.system`), dibaca sebelum render pertama aplikasi.
 
+> [!info] Pembaruan implementasi 2026-12-12 (PR #61 `Ajax-261212-01`, `lostfound-mobile`)
+> - **Scrollable & skala teks 200%:** konten `SettingsScreen` kini dapat digulir (teruji pada `360×800` dan `800×360` dengan skala teks `200%`) sehingga seluruh opsi termasuk versi aplikasi tetap terjangkau.
+> - **Izin lokasi tanpa switch palsu:** switch lokasi diganti dengan tile informasi/petunjuk untuk mengelola izin lokasi lewat pengaturan perangkat (mengikuti batas akses plugin lokasi di [[TechnicalReference]] §9 yang hanya lewat tombol "Lokasi saya").
+
 **Elemen:**
 - Grup "Tampilan": Tema aplikasi (Sistem/Terang/Gelap).
-- Grup "Notifikasi & Privasi": Notifikasi push (toggle — **ditunda** sampai push benar-benar bisa dimatikan, lihat [[Push Notification - Lost&Found]]), Izin lokasi (toggle), Tampilkan nomor WhatsApp (toggle, default mati; statusnya perlu diputuskan apakah tetap di sini atau hanya di Edit Profil — lihat [[Nomor WhatsApp Pengguna - Lost&Found]]).
+- Grup "Notifikasi & Privasi": Notifikasi push (toggle — **ditunda** sampai push benar-benar bisa dimatikan, lihat [[Push Notification - Lost&Found]]), Izin lokasi (tile informasi/petunjuk pengaturan perangkat, tanpa switch), Tampilkan nomor WhatsApp (toggle, default mati; statusnya perlu diputuskan apakah tetap di sini atau hanya di Edit Profil — lihat [[Nomor WhatsApp Pengguna - Lost&Found]]).
 - Grup "Lainnya": Kebijakan privasi, Syarat & ketentuan, Versi aplikasi.
 
 **Stitch prompt:** Buatkan layar pengaturan mobile app dengan grup-grup section: grup "Tampilan" (tema aplikasi dengan value+chevron kanan), grup "Notifikasi & privasi" (notifikasi push, izin lokasi, tampilkan nomor WhatsApp — masing-masing dengan toggle switch hitam), grup "Lainnya" (kebijakan privasi, syarat & ketentuan, versi aplikasi). Tiap grup berupa card putih dengan radius 12px di atas background abu muda. Font Plus Jakarta Sans, palet hitam-kuning.
