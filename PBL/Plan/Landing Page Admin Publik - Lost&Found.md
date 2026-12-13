@@ -3,8 +3,8 @@ type: plan
 project: lost-found
 status: active
 priority: low
-updated: 2026-11-06
-summary: Halaman login admin yang sekarang dipakai untuk sementara. Rencana landing statistik publik ditunda.
+updated: 2026-12-13
+summary: Halaman login admin dipakai sementara; pada 2026-12-13 halaman promosi publik 3D statis di `/` sudah di-merge ke develop (bukan statistik agregat).
 ---
 
 # Landing Page Admin Publik - Lost&Found
@@ -21,6 +21,9 @@ summary: Halaman login admin yang sekarang dipakai untuk sementara. Rencana land
 
 > [!note] Keputusan 2026-11-06
 > Keputusan user 2026-11-06: gunakan halaman login admin yang sekarang di route `/` untuk sementara. Pengerjaan landing statistik publik ditunda. Bagian berikut mendokumentasikan rencana awal.
+
+> [!note] Perkembangan Aktual (2026-12-13)
+> Pada 2026-12-13, branch `feature/repo/public-landing-page` (tip `6a46fdb`, `Bob-261212-04` s.d. `Bob-261213-07`) telah di-merge ke `develop`. Implementasi yang masuk ke route `/` adalah **halaman promosi publik statis & interaktif Three.js 3D** untuk aplikasi `Lost&Found` (stateless 0 query DB tanpa `Set-Cookie`, 12 screenshot asli Dark/Light, satu CTA `Unduh APK v1.0.0`, dan tautan `Portal Admin` di navbar atas) — **bukan** halaman statistik agregat sebagaimana rencana awal di bawah. Status plan ini tetap `active` menunggu konfirmasi pemilik untuk penutupan atau pengarsipan.
 
 ## Goal
 
